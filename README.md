@@ -1,5 +1,7 @@
 # PDF to Markdown: Practical Guide, API Examples & Remote MCP
 
+[![PDF to MD MCP connector](https://glama.ai/mcp/connectors/io.github.liuyan-wjy/pdf-to-md/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.liuyan-wjy/pdf-to-md)
+
 Convert PDFs, Word (`.docx`), HTML, images, and public web URLs into clean, structured Markdown for **Obsidian**, **Notion**, documentation, and **LLM / RAG** workflows — plus local browser **Markdown to Word (`.docx`)** export.
 
 - **Web App (Free Local Mode, No Sign-In):** [https://pdf-to-md.app/](https://pdf-to-md.app/)
@@ -22,7 +24,7 @@ Convert PDFs, Word (`.docx`), HTML, images, and public web URLs into clean, stru
 
 ## Remote MCP Server (Streamable HTTP)
 
-PDF to MD is published in the Official MCP Registry as `io.github.liuyan-wjy/pdf-to-md` (manifest in [`mcp/server.json`](./mcp/server.json)).
+PDF to MD is published in the Official MCP Registry as `io.github.liuyan-wjy/pdf-to-md` (manifest in [`mcp/server.json`](./mcp/server.json)) and listed as a verified [Glama MCP Connector](https://glama.ai/mcp/connectors/io.github.liuyan-wjy/pdf-to-md).
 
 - **Endpoint:** `https://pdf-to-md.app/mcp`
 - **Transport:** Streamable HTTP
