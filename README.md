@@ -1,68 +1,83 @@
-# PDF to Markdown: A Practical Guide for Obsidian, Notion, and AI Workflows
+# PDF to Markdown: Practical Guide, API Examples & Remote MCP
 
-PDFs are convenient to share, but less convenient to turn into working notes. Copying a report into a text editor can leave broken lines, repeated page headers, and tables that no longer make sense. Markdown gives you an editable text file that you can organize, search, and use in a note-taking or documentation workflow.
+Convert PDFs, Word (`.docx`), HTML, images, and public web URLs into clean, structured Markdown for **Obsidian**, **Notion**, documentation, and **LLM / RAG** workflows — plus local browser **Markdown to Word (`.docx`)** export.
 
-[**PDF to MD**](https://pdf-to-md.app/) is a browser-based converter for that step. Start with free local conversion for PDFs that contain selectable text, review the result, and copy or download the Markdown. Scanned documents have a separate cloud OCR option.
+- **Web App (Free Local Mode, No Sign-In):** [https://pdf-to-md.app/](https://pdf-to-md.app/)
+- **URL to Markdown (Webpage → LLM-Ready MD):** [https://pdf-to-md.app/url-to-markdown](https://pdf-to-md.app/url-to-markdown)
+- **Markdown to Word (`.docx`, 100% Local):** [https://pdf-to-md.app/markdown-to-word](https://pdf-to-md.app/markdown-to-word)
+- **Chrome Extension:** [PDF to Markdown on Chrome Web Store](https://chromewebstore.google.com/detail/pdf-to-markdown-pdf-to-md/efgofcdfaipiigoeemlmkgelcnicamgk)
+- **Converter Benchmarks & Comparison:** [Best PDF to Markdown Converters Compared](https://pdf-to-md.app/guides/best-pdf-to-markdown-converter)
+- **Developer Docs & OpenAPI:** [https://pdf-to-md.app/developers](https://pdf-to-md.app/developers) · [OpenAPI JSON](https://pdf-to-md.app/openapi.json)
 
-This repository is a product guide for PDF to MD.
+## Tools at a Glance
 
-## Start by checking what kind of PDF you have
-
-Try selecting a sentence in your PDF reader. If you can select readable text, local conversion is a reasonable starting point. If the page is an image of text, it needs optical character recognition (OCR).
-
-| Document | Starting point | What to check afterward |
+| Workflow | Mode & Privacy | Direct Link |
 | --- | --- | --- |
-| A report with selectable text | Local PDF conversion | Headings, paragraph breaks, and page headers |
-| A scanned book or photographed page | Cloud OCR | Recognition errors, numbers, and punctuation |
-| A paper with columns, tables, or formulas | Try local conversion, then consider OCR | Reading order, table cells, and mathematical notation |
-| A document with an available Word source | DOCX to Markdown | Lists, tables, and links |
+| **PDF to Markdown** (text PDFs, up to 50 MB / 500 pages) | 100% local in browser Web Worker (no upload, no login) | [pdf-to-md.app](https://pdf-to-md.app/) |
+| **Scanned PDF / Image OCR to Markdown** (up to 10 MB / 100 pages) | Cloud layout-aware OCR (5 free pages on sign-up) | [Scanned PDF OCR](https://pdf-to-md.app/scanned-pdf-to-markdown) · [Image to MD](https://pdf-to-md.app/image-to-markdown) |
+| **Batch PDF to Markdown (ZIP)** | Per-file isolation, retry, and ZIP export | [Batch PDF to MD](https://pdf-to-md.app/batch-pdf-to-markdown) |
+| **URL to Markdown** | Public HTTPS extraction, YAML frontmatter, optional JS rendering & token count | [URL to Markdown](https://pdf-to-md.app/url-to-markdown) |
+| **Markdown to Word (`.docx`)** | 100% local OpenXML generation in browser (no upload, no login) | [Markdown to Word](https://pdf-to-md.app/markdown-to-word) |
+| **Word (`.docx`) & HTML to Markdown** | 100% local in browser (scripts stripped, no remote fetches) | [Word to MD](https://pdf-to-md.app/word-to-markdown) · [HTML to MD](https://pdf-to-md.app/html-to-markdown) |
 
-Neither mode guarantees a perfect reconstruction of a complicated page. Keep the original document beside the result when accuracy matters.
+## Remote MCP Server (Streamable HTTP)
 
-## Convert a PDF in a few steps
+PDF to MD is published in the Official MCP Registry as `io.github.liuyan-wjy/pdf-to-md` (manifest in [`mcp/server.json`](./mcp/server.json)).
 
-1. Open the [PDF to Markdown converter](https://pdf-to-md.app/).
-2. Choose **Local** for a PDF with selectable text, then select or drop your file.
-3. Review the generated Markdown. Check headings and paragraph order before looking at tables and formulas.
-4. Edit the result as needed, then copy it or download the `.md` file. For multiple documents, use the ZIP download.
-5. If a scan produces no readable text, choose the cloud OCR mode and check its upload limits and available credits before proceeding.
+- **Endpoint:** `https://pdf-to-md.app/mcp`
+- **Transport:** Streamable HTTP
+- **Auth:** `Authorization: Bearer <PDFTOMD_API_KEY>` (create a key in [API Keys settings](https://pdf-to-md.app/settings/apikeys); new accounts include 5 free OCR pages and 100 monthly standard conversions)
+- **Tools:** `upload_remote_file`, `create_conversion`, `get_conversion`, `read_result`, `get_usage`
 
-Local mode supports files up to **50 MB** and PDFs up to **500 pages**. Cloud conversion accepts files up to **10 MB** and PDFs up to **100 pages**. Split larger documents before using the relevant mode.
+### MCP Client Configuration (Claude Desktop, Cursor, VS Code)
 
-## Put the result to work
+```json
+{
+  "mcpServers": {
+    "pdf-to-md": {
+      "url": "https://pdf-to-md.app/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_PDFTOMD_API_KEY"
+      }
+    }
+  }
+}
+```
 
-### Obsidian
+### Synchronous URL-to-Markdown API
 
-Save the `.md` file in your vault, give it a useful name, and add your own links or tags. Keep the source PDF nearby so you can verify quotations, figures, and page references later. The [Obsidian guide](https://pdf-to-md.app/guides/obsidian-pdf-to-markdown) walks through the workflow.
+Extract clean Markdown with YAML frontmatter and token estimates from any public HTTPS page in one request:
 
-### Notion
+```bash
+curl -sS -X POST "https://pdf-to-md.app/api/v1/url-to-markdown" \
+  -H "Authorization: Bearer $PDFTOMD_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://pdf-to-md.app/guides/pdf-to-markdown-for-llm","mainOnly":true,"includeFrontmatter":true,"renderJs":false}'
+```
 
-Import the Markdown file into Notion, then check the resulting blocks. Tables and nested lists deserve a closer look before sharing the page. See the [Notion guide](https://pdf-to-md.app/guides/notion-pdf-to-markdown).
+## Runnable Zero-Dependency API Clients
 
-### Documentation and AI workflows
+This repository includes self-testing, zero-dependency CLI clients for the REST API:
 
-Markdown is useful as an intermediate format for documentation, search, and retrieval-augmented generation (RAG). Review the extracted text before indexing it: an incorrect number or scrambled paragraph remains incorrect after it enters a knowledge base.
+- **Python 3 (`examples/convert.py`)** — standard library only, supports `standard`, `ocr`, and `pdf` modes, idempotency keys, polling, and local asset rewriting:
+  ```bash
+  # Verify locally against the built-in HTTP stub (no API key required)
+  python3 examples/convert.py --self-test
 
-For repeatable cloud conversions, PDF to MD provides a REST API and a remote MCP endpoint. These use account quotas shared with the website. The [developer documentation](https://pdf-to-md.app/developers) covers the integration entry points.
+  # Convert a real PDF via the hosted API
+  PDFTOMD_BASE_URL=https://pdf-to-md.app PDFTOMD_API_KEY=your_key \
+    python3 examples/convert.py document.pdf ocr
+  ```
+- **Node.js 22+ (`examples/convert.mjs`)** — zero npm dependencies:
+  ```bash
+  node examples/convert.mjs --self-test
 
-## Understand the privacy boundary
+  PDFTOMD_BASE_URL=https://pdf-to-md.app PDFTOMD_API_KEY=your_key \
+    node examples/convert.mjs document.pdf standard
+  ```
 
-In local mode, document content stays in your browser. Ordinary PDF, DOCX, and HTML conversion can use this path without spending cloud credits.
+## Privacy Boundary & Verification Checklist
 
-Cloud OCR, cloud API conversion, and PDF export require uploading the document for processing. According to the site's published policy, original uploads are deleted after processing and generated results remain available for download for 24 hours. Read the [privacy policy](https://pdf-to-md.app/privacy) before choosing a mode for sensitive documents.
-
-## What still needs a human check
-
-Conversion preserves editable content rather than the exact appearance of the PDF. Multi-column pages can lose their reading order, table-like text can flatten into paragraphs, and formulas may need correction. Local PDF conversion does not extract embedded PDF images.
-
-The tool does not translate, summarize, or rewrite your document. For difficult material, compare both the local and OCR results against the source instead of assuming that a different engine has fixed every problem.
-
-A useful final check is simple: review one representative page, one table, and any important numbers or formulas before relying on the converted document.
-
-## Try it with a document you know
-
-Start with a short text PDF whose contents you can verify. Convert it, inspect the output, and save the Markdown into your usual workflow.
-
-[**Open PDF to MD →**](https://pdf-to-md.app/)
-
-For current plans and cloud allowances, see [pricing](https://pdf-to-md.app/pricing).
+- **Local mode (PDF, DOCX, HTML, Markdown → Word):** runs completely inside your browser; file bytes never leave your device.
+- **Cloud mode (OCR, API, MCP, Markdown → PDF):** uploads only the files needed for that job, deletes originals after processing, and expires downloadable results after 24 hours. See the [Privacy Policy](https://pdf-to-md.app/privacy).
+- **Workflow guides:** [Obsidian](https://pdf-to-md.app/guides/obsidian-pdf-to-markdown) · [Notion](https://pdf-to-md.app/guides/notion-pdf-to-markdown) · [LLMs & RAG](https://pdf-to-md.app/guides/pdf-to-markdown-for-llm) · [Claude & NotebookLM](https://pdf-to-md.app/guides/pdf-to-markdown-for-claude-notebooklm) · [Tables to Markdown](https://pdf-to-md.app/guides/pdf-table-to-markdown-table) · [Pricing](https://pdf-to-md.app/pricing)

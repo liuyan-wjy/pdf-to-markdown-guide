@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.liuyan-wjy/pdf-to-md",
+  "title": "PDF to MD",
+  "description": "Convert PDF documents to Markdown for AI agents through an authenticated remote MCP server.",
+  "version": "1.0.0",
+  "websiteUrl": "https://pdf-to-md.app",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://pdf-to-md.app/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer authentication using your PDF to MD API key.",
+          "isRequired": true,
+          "isSecret": true,
+          "value": "Bearer {API_KEY}",
+          "variables": {
+            "API_KEY": {
+              "description": "Your PDF to MD API key from your account at https://pdf-to-md.app.",
+              "format": "string",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
